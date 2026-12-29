@@ -1,10 +1,11 @@
+The first version was built with Claude and committed in one go. Later changes are committed individually.
 # SAR Logistics Intelligence
 
 Sales and operations dashboard, data-quality report and enquiry tracker built for the SAR Group
 **Strategy & Data Engineer Intern** take-home assignment.
 
-- Live URL: `<ADD AFTER DEPLOYMENT>`
-- Repository: `<ADD GITHUB URL>`
+- Live URL: https://sar-logistics-intelligence-platform-didyyvbqx7d4vtchmoikvk.streamlit.app
+- Repository: https://github.com/amrutag0711/SAR-Logistics-Intelligence-Platform
 
 ## 1. Assignment coverage
 
@@ -219,3 +220,4 @@ the reviewer the password separately.
 Deploy and test Supabase end to end; load shipments into Postgres with incremental imports;
 a branch correction workflow that records approved fixes; transaction-date exchange rates;
 role-based access for the dashboard; CI running the tests; follow-up reminders by email.
+

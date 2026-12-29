@@ -1,7 +1,7 @@
 """Executive Dashboard."""
 import streamlit as st
 
-from src import analytics, exceptions
+from src import analytics, exceptions, highlights
 from src.components import charts, kpi_cards, tables
 
 
@@ -16,6 +16,14 @@ def render(ctx) -> None:
     if frame.empty:
         st.info("No records match the current filters.")
         return
+
+    st.subheader("Needs attention")
+    for column, item in zip(st.columns(3), highlights.needs_attention(frame, ctx.as_of)):
+        column.metric(item["title"], f"{item['count']:,}")
+        column.caption(f"{kpi_cards.inr(item['value'])} {item['meaning']}")
+    st.caption("Job lists are on the Exceptions & Alerts page.")
+    for note in highlights.leader_changes(frame):
+        st.warning(f"**Check before quoting:** {note}")
 
     overdue = exceptions.overdue_unpaid(frame, ctx.as_of)
     notes = analytics.insights(frame, overdue)

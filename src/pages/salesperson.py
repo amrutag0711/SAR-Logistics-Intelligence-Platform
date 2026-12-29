@@ -1,7 +1,7 @@
 """Salesperson leaderboard and individual detail."""
 import streamlit as st
 
-from src import analytics
+from src import analytics, highlights
 from src.components import charts, kpi_cards, tables
 
 
@@ -12,6 +12,8 @@ def render(ctx) -> None:
     if board.empty:
         st.info("No records match the current filters.")
         return
+    for note in highlights.leader_changes(frame):
+        st.warning(f"**Check before quoting:** {note}")
     board["gp_rank"] = board.gross_profit.rank(ascending=False, method="min")
     board = board.rename(columns={"rank": "revenue_rank"})
     a, b = st.columns(2)

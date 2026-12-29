@@ -1,4 +1,4 @@
-                                                                              # AI usage log
+# AI usage log
 
 **Assistant:** Claude (Anthropic). It profiled the dataset, wrote the code, tests and documentation,
 and ran them. I am responsible for reviewing and being able to explain the work.
@@ -16,10 +16,10 @@ The build was started from one detailed prompt that I wrote. Four instructions i
    present mixed-currency totals as reliable INR figures."
 4. "Do not mark tests as passed unless they actually run successfully."
 
-Follow-up prompts (add the ones you actually use):
+Follow-up prompt:
 
-- [ ] Prompt:
-
+- "now what steps i need to do use vs code"
+These four were found by the AI while running its own code. Items I noticed are under "Gaps" and "My own review".
 ## AI mistakes observed during the build
 
 1. **Wrong first date rule.** The profiling script assumed every Excel date cell had day and month
@@ -34,14 +34,19 @@ Follow-up prompts (add the ones you actually use):
 4. **Test checking the wrong element.** A filter test compared the CSS block instead of the KPI cards
    and failed. *Fix:* select the element containing `class="kpi-row"`.
 
-## My own review (fill in after testing)
+## Gaps in the AI's setup instructions
+
+- They did not say clearly that the SQL files run in Supabase, not PowerShell or MySQL Workbench.
+- They did not mention that Streamlit needs extra permission to see a private GitHub repository.
+
+## My own review
 
 | What I checked | What I found | How I fixed it |
 |---|---|---|
-| Ten date corrections against the Excel file | | |
-| One branch total recalculated in Excel | | |
-| CRM with two Supabase users | | |
-| | | |
+| CRM with two Supabase users | User 1 added and edited an enquiry; user 2 saw no enquiries | No fix needed |
+| Tests on my Windows laptop | 44 passed | No fix needed |
+| Ten date corrections against the Excel file | Not yet checked | |
+| One branch total recalculated in Excel | Not yet checked | |
 
 ## Failure modes worth checking
 
