@@ -147,6 +147,11 @@ def _negate(values):
     return tuple(None if v is None else -v for v in values)
 
 
+def money(value: float) -> str:
+    """Crore above 1 crore, otherwise lakh."""
+    return f"₹{value / 1e7:,.2f} Cr" if abs(value) >= 1e7 else f"₹{value / 1e5:,.2f} L"
+
+
 def insights(frame: pd.DataFrame, overdue: pd.DataFrame) -> list[str]:
     """Plain statements computed from the filtered rows; nothing is model-generated."""
     zones, sales = group_performance(frame, "zone"), group_performance(frame, "salesperson")
@@ -156,10 +161,10 @@ def insights(frame: pd.DataFrame, overdue: pd.DataFrame) -> list[str]:
     best = sales.loc[sales.gross_profit.idxmax()]
     total = zones.revenue.sum()
     notes = [
-        f"Highest revenue zone: {top_rev.zone} (INR {top_rev.revenue:,.0f}, "
+        f"Highest revenue zone: {top_rev.zone} ({money(top_rev.revenue)}, "
         f"{top_rev.revenue / total * 100:.1f}% of revenue shown).",
-        f"Highest gross profit zone: {top_gp.zone} (INR {top_gp.gross_profit:,.0f}).",
-        f"Top salesperson by gross profit: {best.salesperson} (INR {best.gross_profit:,.0f}, "
+        f"Highest gross profit zone: {top_gp.zone} ({money(top_gp.gross_profit)}).",
+        f"Top salesperson by gross profit: {best.salesperson} ({money(best.gross_profit)}, "
         f"{int(best.jobs)} jobs).",
     ]
     branches = group_performance(frame, "branch")
@@ -170,7 +175,7 @@ def insights(frame: pd.DataFrame, overdue: pd.DataFrame) -> list[str]:
                      if len(tied) > 1 else
                      f"Most negative-margin jobs: {worst.branch} ({int(worst.negative_jobs)}).")
     if len(overdue) and overdue.amount_inr.notna().all():
-        notes.append(f"Unpaid beyond 60 days: {len(overdue)} invoices, INR {overdue.amount_inr.sum():,.0f}.")
+        notes.append(f"Unpaid beyond 60 days: {len(overdue)} invoices, {money(overdue.amount_inr.sum())}.")
     months = group_performance(frame, "month").sort_values("month")
     if len(months) > 1:
         prev, last = months.iloc[-2], months.iloc[-1]

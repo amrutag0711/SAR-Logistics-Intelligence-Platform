@@ -9,21 +9,25 @@ def render(ctx) -> None:
     frame = ctx.filtered
     st.title("Executive Dashboard")
     kpi_cards.render(analytics.kpis(frame))
-    suspects = int(analytics.active(frame).issue_flags.str.contains(analytics.SUSPECT).sum())
-    if suspects:
-        st.warning(f"These figures include {suspects} suspected keying errors (revenue or cost about "
-                   "10× the other). Tick 'Exclude suspected keying errors' under Advanced filters to compare.")
     if frame.empty:
         st.info("No records match the current filters.")
         return
 
     st.subheader("Needs attention")
-    for column, item in zip(st.columns(3), highlights.needs_attention(frame, ctx.as_of)):
-        column.metric(item["title"], f"{item['count']:,}")
-        column.caption(f"{kpi_cards.inr(item['value'])} {item['meaning']}")
+    cards = "".join(
+        f'<div class="attn {"amber" if i else ""}"><div class="kpi-label">{item["title"]}</div>'
+        f'<div class="kpi-value">{item["count"]:,}</div>'
+        f'<div class="kpi-note">{kpi_cards.inr(item["value"])} {item["meaning"]}</div></div>'
+        for i, item in enumerate(highlights.needs_attention(frame, ctx.as_of)))
+    st.markdown(f'<div class="attn-row">{cards}</div>', unsafe_allow_html=True)
     st.caption("Job lists are on the Exceptions & Alerts page.")
-    for note in highlights.leader_changes(frame):
-        st.warning(f"**Check before quoting:** {note}")
+
+    suspects = int(analytics.active(frame).issue_flags.str.contains(analytics.SUSPECT).sum())
+    if suspects:
+        lines = [f"**Check before quoting:** totals include {suspects} suspected keying errors "
+                 "(revenue or cost about 10× the other). Use Advanced filters to exclude them."]
+        lines += [f"- {note}" for note in highlights.leader_changes(frame)]
+        st.warning("\n".join(lines))
 
     overdue = exceptions.overdue_unpaid(frame, ctx.as_of)
     notes = analytics.insights(frame, overdue)

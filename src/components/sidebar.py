@@ -6,5 +6,6 @@ PAGES = ["Executive Dashboard", "Regional Performance", "Salesperson Performance
 
 
 def navigation() -> str:
-    st.sidebar.markdown("## SAR LOGISTICS\nINTELLIGENCE")
+    st.sidebar.markdown('<div class="brand"><b>SAR LOGISTICS</b><span>Intelligence</span></div>',
+                        unsafe_allow_html=True)
     return st.sidebar.radio("Navigate", PAGES, key="page", label_visibility="collapsed")
