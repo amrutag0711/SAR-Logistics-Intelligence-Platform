@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+.streamlit/secrets.toml
+*.db
+# Company data: never commit to a public repository
+data/*.xlsx
+data/*.csv
+docs/DATA_QUALITY_REPORT.md
