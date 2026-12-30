@@ -8,7 +8,7 @@ import pandas as pd
 import streamlit as st
 
 from config import SQLITE_PATH, VALID_MODES, get_setting
-from src.components import tables
+from src.components import tables, ui
 from src.database import (DatabaseError, SQLiteRepository, SupabaseRepository, follow_ups,
                           pipeline_stats)
 from src.validation import STAGES
@@ -88,7 +88,7 @@ def _save(action, message: str) -> None:
 
 
 def render(ctx) -> None:
-    st.title("Enquiry CRM")
+    ui.header("Enquiry CRM", "Track enquiries and follow-ups", "")
     url, key = get_setting("SUPABASE_URL"), get_setting("SUPABASE_ANON_KEY")
     if url and key:
         client, user_name = _sign_in(url, key)

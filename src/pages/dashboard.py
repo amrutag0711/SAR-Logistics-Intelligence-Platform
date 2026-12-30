@@ -2,12 +2,14 @@
 import streamlit as st
 
 from src import analytics, exceptions, highlights
-from src.components import charts, kpi_cards, tables
+from src.components import charts, kpi_cards, tables, ui
 
 
 def render(ctx) -> None:
     frame = ctx.filtered
-    st.title("Executive Dashboard")
+    booked = ctx.all_jobs.booking_date.dropna()
+    ui.header("Executive Dashboard", f"Bookings {booked.min():%b %Y} to {booked.max():%b %Y} · "
+              f"unpaid ageing as of {ctx.as_of:%d %b %Y}", st.session_state.get("fx_badge", ""))
     kpi_cards.render(analytics.kpis(frame))
     if frame.empty:
         st.info("No records match the current filters.")
@@ -15,7 +17,8 @@ def render(ctx) -> None:
 
     st.subheader("Needs attention")
     cards = "".join(
-        f'<div class="attn {"amber" if i else ""}"><div class="kpi-label">{item["title"]}</div>'
+        f'<div class="attn"><div class="kpi-label"><span class="dot {"warn" if i else ""}"></span>'
+        f'{item["title"]}</div>'
         f'<div class="kpi-value">{item["count"]:,}</div>'
         f'<div class="kpi-note">{kpi_cards.inr(item["value"])} {item["meaning"]}</div></div>'
         for i, item in enumerate(highlights.needs_attention(frame, ctx.as_of)))
@@ -24,15 +27,18 @@ def render(ctx) -> None:
 
     suspects = int(analytics.active(frame).issue_flags.str.contains(analytics.SUSPECT).sum())
     if suspects:
-        lines = [f"**Check before quoting:** totals include {suspects} suspected keying errors "
-                 "(revenue or cost about 10× the other). Use Advanced filters to exclude them."]
-        lines += [f"- {note}" for note in highlights.leader_changes(frame)]
-        st.warning("\n".join(lines))
+        changes = highlights.leader_changes(frame)
+        headline = f"{suspects} jobs look like keying errors and are included in these totals."
+        if changes:
+            headline += " They change who leads on gross profit."
+        with st.expander(headline, icon=":material/warning:"):
+            st.markdown("\n".join(f"- {note}" for note in changes) or "Leaders are unchanged without them.")
+            st.caption("To compare, tick 'Exclude suspected keying errors' under Advanced filters.")
 
     overdue = exceptions.overdue_unpaid(frame, ctx.as_of)
     notes = analytics.insights(frame, overdue)
     if notes:
-        with st.expander("Executive insights (calculated from the filtered data)", expanded=True):
+        with st.expander("Executive insights (calculated from the filtered data)"):
             st.markdown("\n".join(f"- {n}" for n in notes))
 
     months = analytics.group_performance(frame, "month").sort_values("month")
@@ -50,7 +56,7 @@ def render(ctx) -> None:
     a, b = st.columns(2)
     with a:
         counts = frame.groupby("status").job_no.nunique().rename("jobs").reset_index()
-        charts.show(charts.status_donut(counts, "Jobs by status (includes cancelled)"))
+        charts.show(charts.status_bars(counts, "Jobs by status (includes cancelled)"))
     with b:
         top = analytics.group_performance(frame, "branch").head(8)
         charts.show(charts.bars(top, "branch", "revenue", "Top branches by revenue", horizontal=True))

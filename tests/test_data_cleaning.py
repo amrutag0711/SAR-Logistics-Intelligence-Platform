@@ -32,7 +32,9 @@ def test_swapped_excel_date_is_restored():
     # 3 Nov read month-first by Excel becomes 11 March; text dates prove the Sep-Nov period.
     rows = [shipment(job_no="SAR1", booking_date=datetime(2026, 3, 11), invoice_date="19/11/2026",
                      payment_date=None),
-            shipment(job_no="SAR2")]
+            shipment(job_no="SAR2"),
+            shipment(job_no="SAR3", booking_date="20/11/2026", invoice_date="25/11/2026",
+                     payment_date=None)]
     result = clean_shipments(raw_frame(rows))
     assert result.cleaned.booking_date.iloc[0].date() == date(2026, 11, 3)
     assert "swapped_date" in types(result, "SAR1")
@@ -72,3 +74,12 @@ def test_raw_frame_is_not_mutated():
     before = raw.copy(deep=True)
     clean_shipments(raw)
     assert raw.equals(before)
+
+
+def test_booking_period_ignores_later_invoice_months():
+    # A December invoice must not make 9 December a possible booking date.
+    rows = [shipment(job_no="SAR1", booking_date=datetime(2026, 9, 12), invoice_date=None,
+                     payment_date=None, status="Cancelled", revenue=0, cost=0),
+            shipment(job_no="SAR2", invoice_date="15/12/2026", payment_date=None)]
+    result = clean_shipments(raw_frame(rows))
+    assert result.cleaned.booking_date.iloc[0].date() == date(2026, 9, 12)

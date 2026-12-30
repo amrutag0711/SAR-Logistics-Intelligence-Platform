@@ -1,9 +1,37 @@
 [theme]
-base = "light"
-primaryColor = "#14315c"
-backgroundColor = "#f6f8fb"
-secondaryBackgroundColor = "#e9eef7"
-textColor = "#1b2438"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+baseFontSize = 15
+baseRadius = "8px"
+showWidgetBorder = true
+
+[theme.light]
+primaryColor = "#2f62c9"
+backgroundColor = "#f5f7fa"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#1c2536"
+borderColor = "#e1e6ef"
+dataframeHeaderBackgroundColor = "#eef2f8"
+
+[theme.light.sidebar]
+backgroundColor = "#111c30"
+secondaryBackgroundColor = "#1a2842"
+textColor = "#dbe3f1"
+borderColor = "#2b3b5a"
+primaryColor = "#4c82e8"
+
+[theme.dark]
+primaryColor = "#4c82e8"
+backgroundColor = "#0d1320"
+secondaryBackgroundColor = "#151d2e"
+textColor = "#e4e9f2"
+borderColor = "#27324a"
+dataframeHeaderBackgroundColor = "#1b253a"
+
+[theme.dark.sidebar]
+backgroundColor = "#090e18"
+secondaryBackgroundColor = "#151d2e"
+textColor = "#dbe3f1"
+borderColor = "#27324a"
 
 [client]
 showSidebarNavigation = false

@@ -2,7 +2,7 @@
 import streamlit as st
 
 from config import DEFAULT_FX, OVERDUE_DAYS
-from src.components import tables
+from src.components import tables, ui
 from src.currency import RateTable, default_rates
 
 METHODOLOGY = f"""
@@ -23,7 +23,7 @@ dates, so it is not a transaction-date valuation. If a needed rate is missing, I
 
 
 def render(ctx) -> None:
-    st.title("Methodology & Settings")
+    ui.header("Methodology & Settings", "Definitions, exchange rates and data lineage", st.session_state.get("fx_badge", ""))
     st.markdown(METHODOLOGY)
 
     st.subheader("Exchange rates (INR per 1 unit)")

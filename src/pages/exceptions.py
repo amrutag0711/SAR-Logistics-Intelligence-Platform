@@ -3,11 +3,11 @@ import pandas as pd
 import streamlit as st
 
 from src import exceptions
-from src.components import tables
+from src.components import tables, ui
 
 
 def render(ctx) -> None:
-    st.title("Exceptions & Alerts")
+    ui.header("Exceptions & Alerts", "Jobs that need attention", st.session_state.get("fx_badge", ""))
     st.caption(f"Ageing is measured as of {ctx.as_of:%d %b %Y} (change it in Methodology & Settings). "
                "All sidebar filters apply.")
     found = exceptions.all_exceptions(ctx.filtered, ctx.as_of)

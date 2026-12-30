@@ -43,7 +43,7 @@ Effective 2026-12-15. Source: ECB euro reference rates of 15 Dec 2026 (EUR/USD 1
 
 ### Excel date cells with day and month swapped
 
-- Records affected: 955
+- Records affected: 953
 - Action: Corrected
 - Reason: Reading as stored puts dates outside the data period. Swapping restores it.
 - Return to branch: Yes
@@ -93,19 +93,6 @@ Effective 2026-12-15. Source: ECB euro reference rates of 15 Dec 2026 (EUR/USD 1
 | SAR27221 | all | duplicate row | - |
 | SAR26793 | all | duplicate row | - |
 
-### Ambiguous date with no invoice to confirm it
-
-- Records affected: 22
-- Action: Flagged
-- Reason: Both readings fall in the data period; the file-wide swap rule is applied.
-- Return to branch: Yes
-
-| Job | Field | Original | Corrected |
-|---|---|---|---|
-| SAR27285 | booking_date | 2026-10-11 | 2026-11-10 |
-| SAR27080 | booking_date | 2026-12-11 | 2026-11-12 |
-| SAR26698 | booking_date | 2026-09-10 | 2026-10-09 |
-
 ### Negative gross profit
 
 - Records affected: 20
@@ -131,6 +118,19 @@ Effective 2026-12-15. Source: ECB euro reference rates of 15 Dec 2026 (EUR/USD 1
 | SAR26291 | invoice_date | (blank) | - |
 | SAR27046 | invoice_date | (blank) | - |
 | SAR27056 | invoice_date | (blank) | - |
+
+### Ambiguous date with no invoice to confirm it
+
+- Records affected: 14
+- Action: Flagged
+- Reason: Both readings fall in the data period; the file-wide swap rule is applied.
+- Return to branch: Yes
+
+| Job | Field | Original | Corrected |
+|---|---|---|---|
+| SAR27285 | booking_date | 2026-10-11 | 2026-11-10 |
+| SAR26698 | booking_date | 2026-09-10 | 2026-10-09 |
+| SAR27084 | booking_date | 2026-09-11 | 2026-11-09 |
 
 ### Cancelled jobs carrying revenue or cost
 
@@ -186,7 +186,7 @@ Effective 2026-12-15. Source: ECB euro reference rates of 15 Dec 2026 (EUR/USD 1
 
 ### Date interpretation resolved by booking/invoice sequence
 
-- Records affected: 4
+- Records affected: 3
 - Action: Flagged
 - Reason: Both readings are possible; the one giving a normal invoice lag is used.
 - Return to branch: Yes
@@ -194,8 +194,8 @@ Effective 2026-12-15. Source: ECB euro reference rates of 15 Dec 2026 (EUR/USD 1
 | Job | Field | Original | Corrected |
 |---|---|---|---|
 | SAR26230 | booking_date | 2026-10-09 | 2026-09-10 |
-| SAR26164 | booking_date | 2026-12-09 | 2026-09-12 |
 | SAR27129 | booking_date | 2026-10-09 | 2026-09-10 |
+| SAR26341 | booking_date | 2026-10-11 | 2026-11-10 |
 
 ## Checks that found no records
 

@@ -113,10 +113,10 @@ def swap_day_month(value: date) -> date | None:
         return None
 
 
-def _data_period(raw: pd.DataFrame) -> set[tuple[int, int]]:
-    """(year, month) pairs proven by unambiguous text dates (day above 12)."""
+def _data_period(raw: pd.DataFrame, columns: list[str]) -> set[tuple[int, int]]:
+    """(year, month) pairs proven by unambiguous text dates (day above 12) in these columns."""
     period = set()
-    for column in DATE_COLUMNS:
+    for column in columns:
         for value in raw[column]:
             parsed, kind = parse_date(value)
             if kind == "text" and parsed.day > 12:
@@ -188,7 +188,9 @@ def _canonical_names(frame: pd.DataFrame) -> dict[tuple[str, str], str]:
 def clean_shipments(raw: pd.DataFrame) -> CleaningResult:
     raw = raw.copy(deep=True)
     audit = _Audit()
-    period = _data_period(raw)
+    # Bookings get their own period: invoices and payments run later than bookings do.
+    booking_period = _data_period(raw, ["booking_date"])
+    period = _data_period(raw, DATE_COLUMNS)
     max_lag = _max_invoice_lag(raw)
 
     duplicate = raw.duplicated(subset=EXPECTED_COLUMNS, keep="first")
@@ -267,7 +269,8 @@ def clean_shipments(raw: pd.DataFrame) -> CleaningResult:
             elif kind == "text":
                 flag("text_date", column, row[column], value)
             elif kind == "cell":
-                fixed, issue = resolve_cell_date(value, period)
+                fixed, issue = resolve_cell_date(
+                    value, booking_period if column == "booking_date" else period)
                 if issue:
                     flag(issue, column, value, fixed)
                 value = fixed
@@ -275,7 +278,7 @@ def clean_shipments(raw: pd.DataFrame) -> CleaningResult:
 
         stored, _ = parse_date(row["booking_date"])
         if (kinds["booking_date"] == "cell" and out["booking_date"] != stored
-                and (stored.year, stored.month) in period):
+                and (stored.year, stored.month) in booking_period):
             invoice = out["invoice_date"]
             if invoice is None:
                 flag("ambiguous_date", "booking_date", stored, out["booking_date"])

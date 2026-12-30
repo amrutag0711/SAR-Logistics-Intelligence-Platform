@@ -2,14 +2,14 @@
 import streamlit as st
 
 from src import analytics
-from src.components import charts, kpi_cards, tables
+from src.components import charts, kpi_cards, tables, ui
 
 ORDER = ["rank", "revenue", "gross_profit", "gp_percent", "jobs", "negative_jobs"]
 
 
 def render(ctx) -> None:
     frame = ctx.filtered
-    st.title("Regional Performance")
+    ui.header("Regional Performance", "Zones and branches compared", st.session_state.get("fx_badge", ""))
     kpi_cards.render(analytics.kpis(frame))
     zones = analytics.group_performance(frame, "zone")
     if zones.empty:

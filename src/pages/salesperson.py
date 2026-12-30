@@ -2,12 +2,12 @@
 import streamlit as st
 
 from src import analytics, highlights
-from src.components import charts, kpi_cards, tables
+from src.components import charts, kpi_cards, tables, ui
 
 
 def render(ctx) -> None:
     frame = ctx.filtered
-    st.title("Salesperson Performance")
+    ui.header("Salesperson Performance", "Ranking by revenue and gross profit", st.session_state.get("fx_badge", ""))
     board = analytics.group_performance(frame, "salesperson")
     if board.empty:
         st.info("No records match the current filters.")

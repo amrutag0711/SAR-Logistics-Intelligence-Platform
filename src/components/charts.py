@@ -1,9 +1,11 @@
 """Plotly chart builders with one consistent palette."""
+import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-NAVY, TEAL, GREEN, RED, AMBER = "#14315c", "#5b8bd0", "#1a7f4e", "#c0392b", "#d98e04"
+# Mid tones that read well on both light and dark backgrounds.
+NAVY, TEAL, GREEN, RED, AMBER = "#3a6fd8", "#97b7f0", "#1f9d63", "#d9534a", "#dd9a12"
 STATUS_COLOURS = {"Delivered": GREEN, "In transit": TEAL, "Booked": AMBER, "Cancelled": RED}
 
 
@@ -12,15 +14,23 @@ def crore(frame, *columns):
     return frame.assign(**{c: frame[c] / 1e7 for c in columns})
 
 
+def month_names(values):
+    """'2026-09' reads as 'Sep 2026'; anything else is left alone."""
+    parsed = pd.to_datetime(values, format="%Y-%m", errors="coerce")
+    return [value if pd.isna(date) else date.strftime("%b %Y") for value, date in zip(values, parsed)]
+
+
 def show(fig, height: int = 340) -> None:
-    fig.update_layout(paper_bgcolor="white", plot_bgcolor="white", title_font=dict(size=15, color=NAVY),
-                      font=dict(color="#3d4860"))
+    clear = "rgba(0,0,0,0)"
+    fig.update_layout(paper_bgcolor=clear, plot_bgcolor=clear, title_font=dict(size=14))
     fig.update_layout(height=height, margin=dict(l=16, r=24, t=48, b=16), legend_title_text="",
                       legend=dict(orientation="h", y=-0.2), hovermode="closest")
     st.plotly_chart(fig, width="stretch")
 
 
 def bars(frame, x, y, title, colour=NAVY, horizontal=False, ylabel="INR"):
+    if x == "month":
+        frame = frame.assign(month=month_names(frame.month))
     if ylabel == "INR" or y in ("revenue", "gross_profit", "cost"):
         frame, ylabel = crore(frame, y), "₹ crore"
     if horizontal:
@@ -36,6 +46,8 @@ def bars(frame, x, y, title, colour=NAVY, horizontal=False, ylabel="INR"):
 
 
 def revenue_cost(frame, x, title):
+    if x == "month":
+        frame = frame.assign(month=month_names(frame.month))
     frame = crore(frame, "revenue", "cost")
     fig = go.Figure([go.Bar(name="Revenue", x=frame[x], y=frame.revenue, marker_color=NAVY),
                      go.Bar(name="Cost", x=frame[x], y=frame.cost, marker_color=TEAL)])
@@ -46,6 +58,8 @@ def revenue_cost(frame, x, title):
 
 
 def profit_line(frame, x, title):
+    if x == "month":
+        frame = frame.assign(month=month_names(frame.month))
     frame = crore(frame, "gross_profit")
     colours = [GREEN if v >= 0 else RED for v in frame.gross_profit]
     fig = go.Figure(go.Scatter(x=frame[x], y=frame.gross_profit, mode="lines+markers",
@@ -57,8 +71,14 @@ def profit_line(frame, x, title):
     return fig
 
 
-def status_donut(counts, title):
-    fig = px.pie(counts, names="status", values="jobs", hole=0.55, title=title,
-                 color="status", color_discrete_map=STATUS_COLOURS)
-    fig.update_traces(textinfo="value+percent")
+def status_bars(counts, title):
+    total = counts.jobs.sum()
+    labels = [f"{jobs:,} ({jobs / total:.0%})" for jobs in counts.jobs]
+    fig = go.Figure(go.Bar(x=counts.jobs, y=counts.status, orientation="h", text=labels,
+                           textposition="outside", cliponaxis=False,
+                           marker_color=[STATUS_COLOURS.get(v, NAVY) for v in counts.status],
+                           hovertemplate="%{y}: %{text}<extra></extra>"))
+    fig.update_layout(title=title)
+    fig.update_xaxes(visible=False, range=[0, counts.jobs.max() * 1.25])
+    fig.update_yaxes(autorange="reversed", type="category")
     return fig

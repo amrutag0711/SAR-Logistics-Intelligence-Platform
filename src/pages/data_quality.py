@@ -4,7 +4,7 @@ import io
 import streamlit as st
 
 from src import analytics, exceptions, reporting
-from src.components import tables
+from src.components import tables, ui
 
 
 @st.cache_data(show_spinner=False)
@@ -24,8 +24,7 @@ def _excel(cleaned, audit, excluded) -> bytes:
 
 def render(ctx) -> None:
     result = ctx.result
-    st.title("Data Quality Report")
-    st.caption("Covers the full dataset; dashboard filters do not apply here.")
+    ui.header("Data Quality Report", "Full dataset; dashboard filters do not apply", st.session_state.get("fx_badge", ""))
     a, b, c, d = st.columns(4)
     a.metric("Raw records", f"{len(result.raw):,}")
     b.metric("Unique job numbers", f"{result.raw.job_no.nunique():,}")
@@ -45,7 +44,11 @@ def render(ctx) -> None:
     st.warning(f"{totals['suspect_count']} jobs look like keying errors and remain in the totals. "
                f"Without them: revenue {reporting.money(rev_s)}, gross profit {reporting.money(gp_s)}.")
     st.markdown("**Totals by original currency (no conversion)**")
-    st.dataframe(totals["native"], hide_index=True, width="stretch")
+    st.dataframe(totals["native"], hide_index=True, width="stretch", column_config={
+        "currency": "Currency",
+        **{key: st.column_config.NumberColumn(label, format="%,.0f") for key, label in (
+            ("raw_revenue", "Revenue before"), ("raw_gross_profit", "Gross profit before"),
+            ("clean_revenue", "Revenue after"), ("clean_gross_profit", "Gross profit after"))}})
 
     summary = result.issue_summary()
     st.subheader("Issues found")
