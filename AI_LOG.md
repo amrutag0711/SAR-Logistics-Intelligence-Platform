@@ -54,7 +54,7 @@ Mistakes 1 to 5 were found by the AI while running and checking its own code. It
 | What I checked | What I found | How I fixed it |
 |---|---|---|
 | CRM with two Supabase users | User 1 added and edited an enquiry; user 2 saw no enquiries | No fix needed |
-| Tests on my Windows laptop | 44 passed (earlier version) | No fix needed |
+| Tests on my Windows laptop | 47 passed (earlier version) | No fix needed |
 | Ten date corrections against the Excel file | Not yet checked | |
 | One branch total recalculated in Excel | Not yet checked | |
 
