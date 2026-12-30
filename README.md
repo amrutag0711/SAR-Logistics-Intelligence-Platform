@@ -221,7 +221,7 @@ git push -u origin main
 4. Under Secrets add:
 
 ```toml
-APP_PASSWORD = "choose-a-strong-one"
+APP_PASSWORD = "771144"
 SUPABASE_URL = "https://YOUR-PROJECT.supabase.co"
 SUPABASE_ANON_KEY = "your-anon-key"
 ```
