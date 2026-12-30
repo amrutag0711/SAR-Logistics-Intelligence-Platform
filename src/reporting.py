@@ -38,7 +38,10 @@ def markdown_report(result: CleaningResult, table: RateTable) -> str:
     totals = before_after(result.raw, result.cleaned, table)
     (rev0, gp0), (rev1, gp1) = totals["before"], totals["after"]
     rev_s, gp_s = totals["after_without_suspects"]
-    delta = lambda a, b: None if a is None or b is None else b - a
+
+    def delta(a, b):
+        return None if a is None or b is None else b - a
+
     lines = [
         "# SAR Group - Data Quality Report", "",
         f"Raw rows: {len(result.raw):,}. Cleaned rows: {len(result.cleaned):,}. "

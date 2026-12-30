@@ -1,4 +1,5 @@
 """Executive Dashboard."""
+import pandas as pd
 import streamlit as st
 
 from src import analytics, exceptions, highlights
@@ -66,7 +67,6 @@ def render(ctx) -> None:
     recent = [t.assign(type=name) for name, t in found.items()
               if name != "Other data-quality exceptions" and len(t)]
     if recent:
-        import pandas as pd
 
         table = pd.concat(recent).sort_values("relevant_date", ascending=False).head(10)
         tables.show(table[["type"] + exceptions.COLUMNS])
