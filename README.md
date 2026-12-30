@@ -1,11 +1,34 @@
-The first version was built with Claude and committed in one go. Later changes are committed individually.
 # SAR Logistics Intelligence
 
 Sales and operations dashboard, data-quality report and enquiry tracker built for the SAR Group
 **Strategy & Data Engineer Intern** take-home assignment.
 
+The first version was built with Claude and committed in one go. Later changes are committed individually.
+
 - Live URL: https://sar-logistics-intelligence-platform-didyyvbqx7d4vtchmoikvk.streamlit.app
 - Repository: https://github.com/amrutag0711/SAR-Logistics-Intelligence-Platform
+
+## Key findings
+
+Bookings from September to November 2026. Unpaid ageing is measured as of 15 December 2026.
+
+| Measure | Result |
+|---|---:|
+| Revenue | ₹36.45 Cr |
+| Gross profit | ₹5.18 Cr |
+| Gross profit margin | 14.22% |
+| Jobs (cancelled excluded) | 1,385 |
+
+| Needs attention | Jobs | Value |
+|---|---:|---:|
+| Unpaid for over 60 days | 175 | ₹4.78 Cr revenue |
+| Negative gross margin | 20 | ₹1.11 Cr loss |
+| Delivered but not invoiced | 18 | ₹41.10 lakh revenue |
+
+**Read with care**
+
+- Nine jobs look like keying errors. They are included above and change who leads on gross profit.
+- USD and AED amounts use reference exchange rates that SAR has not approved.
 
 ## 1. Assignment coverage
 
@@ -16,7 +39,8 @@ Sales and operations dashboard, data-quality report and enquiry tracker built fo
 | C. CRM | Add, edit, delete; stages New/Quoted/Won/Lost; due-today and overdue lists; persistent storage; Supabase Auth and Row Level Security |
 
 **Extras:** calculated insights, date/status/customer/revenue filters and reset, CSV and Excel exports,
-data transparency panel, pipeline statistics, CRM search, configurable exchange rates, optional app password.
+data transparency panel, pipeline statistics, CRM search, configurable exchange rates, optional app password,
+light and dark themes.
 
 ## 2. Stack and architecture
 
@@ -34,14 +58,14 @@ Calculation code has no Streamlit dependency, so it is tested directly.
 ```
 app.py                  entry point, routing, dataset and rate loading
 config.py               business rules and reference rates
-src/                    loader, cleaning, currency, analytics, exceptions, validation, database, reporting
-src/components/         sidebar, filters, KPI cards, charts, tables
+src/                    loader, cleaning, currency, analytics, exceptions, highlights, validation, database, reporting
+src/components/         sidebar, sign-in, shared styling, filters, KPI cards, charts, tables
 src/pages/              one module per page
 supabase/               schema.sql, rls_policies.sql
 tests/                  pytest suite and rls_check.sql
 scripts/                generate_report.py
 data/                   dataset goes here (git-ignored)
-docs/                   generated data-quality report (git-ignored)
+docs/                   generated data-quality report
 ```
 
 ## 3. Run locally
@@ -63,18 +87,18 @@ The source file is never modified. Each change, flag or exclusion is one row in 
 | Finding (1,530 raw rows) | Rows | Treatment |
 |---|---|---|
 | Dates stored as DD/MM/YYYY text | 1,313 | Parsed day-first |
-| Excel date cells with day and month swapped | 955 | Swapped back |
+| Excel date cells with day and month swapped | 953 | Swapped back |
 | USD / AED amounts (after removing duplicates) | 120 | Converted |
 | Salesperson spelling variants | 34 | Standardised to the only matching name in the branch |
 | Exact duplicate rows | 30 | Excluded |
-| Ambiguous booking date, no invoice to confirm | 22 | Swap rule applied, flagged |
+| Ambiguous booking date, no invoice to confirm | 14 | Swap rule applied, flagged |
 | Negative gross profit | 20 | Kept and flagged |
 | Delivered without invoice | 18 | Flagged |
 | Cancelled with revenue or cost | 10 | Left out of financials |
 | Suspected 10× keying errors | 9 | Kept, flagged, shown as a sensitivity |
 | Invoice before booking | 8 | Flagged |
 | Pune rows marked North | 6 | Corrected to West, flagged |
-| Booking date resolved by sequence | 4 | Flagged |
+| Booking date resolved by sequence | 3 | Flagged |
 
 A row can have more than one issue. No conflicting duplicate job numbers, missing required values,
 invalid status/mode/direction, negative amounts or payment-before-invoice cases were found.
@@ -176,7 +200,7 @@ See `.env.example`: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `APP_PASSWORD`, `SAR_DA
 pytest
 ```
 
-Result at time of writing: **44 passed** on Python 3.11 and 3.13 with the dataset in `data/`
+Result at time of writing: **47 passed** on Python 3.13 with the dataset in `data/`
 (app tests are skipped without it). `tests/rls_check.sql` checks the schema and policies on an empty
 local Postgres with stand-in auth functions; it passed on PostgreSQL 16. Tested on a live Supabase project: add and edit work, and a second user cannot see the first user's enquiries. Delete on the live project and manager access were not tested.
 
@@ -208,7 +232,7 @@ the reviewer the password separately.
 ## 12. Limitations and trade-offs
 
 - Exchange rates are reference values, and one rate covers all dates.
-- Date repair is inferred from the data; 22 booking dates have nothing to confirm them.
+- Date repair is inferred from the data; 14 booking dates have nothing to confirm them.
 - The 9 suspected keying errors materially affect GP and need branch confirmation.
 - No invoice amount or partial payments exist, so unpaid exposure uses job revenue.
 - Only about three booking months, so trends say little about seasonality.
@@ -217,7 +241,6 @@ the reviewer the password separately.
 
 ## 13. With one more week
 
-Deploy and test Supabase end to end; load shipments into Postgres with incremental imports;
+Test delete, manager access and persistence on the live Supabase project; load shipments into Postgres with incremental imports;
 a branch correction workflow that records approved fixes; transaction-date exchange rates;
-role-based access for the dashboard; CI running the tests; follow-up reminders by email.
-
+role-based access for the dashboard; follow-up reminders by email.
